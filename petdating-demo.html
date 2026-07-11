@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pet Dating — Encuentra el compañero perfecto para tu mascota</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red: #E4384A;
+    --red-dark: #C22638;
+    --slate: #48566B;
+    --slate-dark: #333D4C;
+    --mint: #8DEBC9;
+    --mint-dark: #33B896;
+    --lavender: #C9C2EE;
+    --pink: #F3AFC4;
+    --cream: #FBF9F6;
+    --paper: #FFFFFF;
+    --ink: #1B1D22;
+    --ink-soft: #6B7280;
+    --line: #E9E6E0;
+    --shadow: 0 20px 50px -20px rgba(27,29,34,0.25);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:'Work Sans', sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  .display{font-family:'Anton', sans-serif; text-transform:uppercase; letter-spacing:0.5px;}
+  a{color:inherit;}
+  img{max-width:100%; display:block;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 28px;}
+  section{position:relative;}
+
+  /* ---------- NAV ---------- */
+  .nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(251,249,246,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav .wrap{display:flex; align-items:center; justify-content:space-between; height:74px;}
+  .brand{display:flex; align-items:center; gap:10px; font-size:20px;}
+  .brand .flag{
+    width:26px; height:32px; background:var(--red); border-radius:2px 2px 8px 8px;
+    display:flex; align-items:center; justify-content:center; color:#fff; font-family:'Anton',sans-serif; font-size:16px;
+    position:relative;
+  }
+  .brand .flag::before{
+    content:""; position:absolute; top:-8px; left:50%; transform:translateX(-50%);
+    width:2px; height:9px; background:var(--slate-dark);
+  }
+  .navlinks{display:flex; gap:32px; font-size:14.5px; font-weight:600;}
+  .navlinks a{opacity:0.75; text-decoration:none; transition:opacity .2s;}
+  .navlinks a:hover{opacity:1;}
+  .navcta{
+    background:var(--slate-dark); color:#fff; border:none; padding:11px 22px; border-radius:8px;
+    font-weight:700; font-size:14px; cursor:pointer; font-family:inherit;
+  }
+  @media (max-width: 820px){ .navlinks{display:none;} }
+
+  /* ---------- HERO ---------- */
+  .hero{padding:76px 0 60px; overflow:hidden;}
+  .hero .wrap{display:grid; grid-template-columns:1.05fr 0.95fr; gap:50px; align-items:center;}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700;
+    letter-spacing:1.4px; text-transform:uppercase; color:var(--red-dark);
+    background:rgba(228,56,74,0.08); padding:7px 14px; border-radius:99px; margin-bottom:22px;
+  }
+  .hero h1{
+    font-size:56px; line-height:0.98; margin:0 0 22px; color:var(--ink);
+  }
+  .hero h1 span{color:var(--red);}
+  .hero p.lede{font-size:18px; line-height:1.55; color:var(--ink-soft); max-width:480px; margin:0 0 32px;}
+  .hero-ctas{display:flex; gap:14px; margin-bottom:38px; flex-wrap:wrap;}
+  .btn-primary{
+    background:var(--red); color:#fff; border:none; padding:16px 26px; border-radius:10px;
+    font-weight:700; font-size:15px; cursor:pointer; font-family:inherit; box-shadow:0 12px 24px -10px rgba(228,56,74,0.55);
+  }
+  .btn-secondary{
+    background:transparent; color:var(--ink); border:1.5px solid var(--line); padding:16px 26px; border-radius:10px;
+    font-weight:700; font-size:15px; cursor:pointer; font-family:inherit;
+  }
+  .hero-stats{display:flex; gap:34px;}
+  .hero-stats .stat b{display:block; font-size:26px; font-family:'Anton', sans-serif;}
+  .hero-stats .stat span{font-size:12.5px; color:var(--ink-soft);}
+
+  .hero-visual{position:relative; display:flex; justify-content:center;}
+  .toast{
+    position:absolute; background:#fff; border-radius:12px; box-shadow:var(--shadow);
+    padding:10px 14px; font-size:13px; font-weight:700; display:flex; align-items:center; gap:8px; z-index:5;
+  }
+  .toast.t1{top:6%; left:-6%;}
+  .toast.t2{bottom:12%; right:-8%;}
+  .toast .dot{width:10px;height:10px;border-radius:50%;}
+
+  /* ---------- PHONE FRAME (shared) ---------- */
+  .phone{
+    width:290px; height:592px; background:#0c0d10; border-radius:46px; padding:14px;
+    box-shadow:0 40px 70px -25px rgba(0,0,0,0.45), 0 0 0 2px #1c1d21;
+    position:relative; flex-shrink:0;
+  }
+  .phone .notch{
+    position:absolute; top:14px; left:50%; transform:translateX(-50%);
+    width:120px; height:22px; background:#0c0d10; border-radius:0 0 16px 16px; z-index:6;
+  }
+  .screen{
+    width:100%; height:100%; background:var(--paper); border-radius:32px; overflow:hidden;
+    display:flex; flex-direction:column; position:relative;
+  }
+  .status{height:30px; display:flex; align-items:center; justify-content:space-between; padding:0 20px; font-size:11px; font-weight:700; color:#111;}
+  .screen-header{
+    padding:6px 18px 10px; display:flex; flex-direction:column; align-items:center; gap:2px; flex-shrink:0;
+  }
+  .screen-header .flag{
+    width:20px; height:24px; background:var(--red); border-radius:2px 2px 6px 6px; color:#fff;
+    display:flex; align-items:center; justify-content:center; font-family:'Anton',sans-serif; font-size:12px; position:relative;
+  }
+  .screen-header .wordmark{font-family:'Anton',sans-serif; font-size:12px; letter-spacing:0.5px; margin-top:2px;}
+  .screen-body{flex:1; overflow-y:auto; -ms-overflow-style:none; scrollbar-width:none;}
+  .screen-body::-webkit-scrollbar{display:none;}
+
+  .bottomnav{
+    height:52px; border-top:1px solid var(--line); display:flex; align-items:center; justify-content:space-around;
+    flex-shrink:0; background:#fff;
+  }
+  .bottomnav button{
+    background:none; border:none; cursor:pointer; padding:6px; color:#9AA0A6; border-radius:8px;
+  }
+  .bottomnav button.active{color:var(--slate-dark);}
+  .bottomnav svg{width:21px; height:21px; display:block;}
+
+  /* dog avatar placeholder */
+  .dogpic{
+    display:flex; align-items:center; justify-content:center; font-size:40px; flex-shrink:0;
+  }
+
+  /* ---------- PROBLEM ---------- */
+  .problem{background:var(--slate-dark); color:#fff; padding:92px 0;}
+  .section-head{max-width:640px; margin-bottom:52px;}
+  .section-head .eyebrow{background:rgba(255,255,255,0.1); color:var(--mint);}
+  .problem .section-head .eyebrow{color:#ffb0ba; background:rgba(255,255,255,0.08);}
+  .section-head h2{font-size:38px; margin:0 0 14px; line-height:1.05;}
+  .section-head p{font-size:16.5px; color:rgba(255,255,255,0.65); line-height:1.6;}
+  .light .section-head p{color:var(--ink-soft);}
+  .light .section-head h2{color:var(--ink);}
+
+  .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:22px;}
+  .pcard{
+    background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1);
+    border-radius:16px; padding:28px 24px;
+  }
+  .pcard .num{font-family:'Anton',sans-serif; font-size:15px; color:var(--mint); margin-bottom:16px; display:block;}
+  .pcard h3{font-size:19px; margin:0 0 10px;}
+  .pcard p{font-size:14.5px; line-height:1.6; color:rgba(255,255,255,0.65); margin:0;}
+
+  /* ---------- VALUE ---------- */
+  .value{padding:96px 0; background:var(--cream);}
+  .value-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:18px;}
+  .vcard{
+    background:#fff; border:1px solid var(--line); border-radius:16px; padding:26px 22px;
+    transition:transform .25s, box-shadow .25s;
+  }
+  .vcard:hover{transform:translateY(-4px); box-shadow:var(--shadow);}
+  .vcard .ico{
+    width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+    margin-bottom:18px; font-size:20px;
+  }
+  .vcard h4{font-size:16px; margin:0 0 8px;}
+  .vcard p{font-size:13.5px; color:var(--ink-soft); line-height:1.55; margin:0;}
+
+  /* ---------- HOW IT WORKS ---------- */
+  .how{padding:96px 0; background:#fff;}
+  .steps{display:flex; gap:0; counter-reset:s;}
+  .step{flex:1; position:relative; padding:0 22px 0 0;}
+  .step:not(:last-child)::after{
+    content:""; position:absolute; top:24px; right:0; width:100%; height:2px; background:var(--line);
+  }
+  .step .bullet{
+    width:48px; height:48px; border-radius:50%; background:var(--red); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-family:'Anton',sans-serif; font-size:18px;
+    margin-bottom:22px; position:relative; z-index:2;
+  }
+  .step:nth-child(2) .bullet{background:var(--slate-dark);}
+  .step:nth-child(3) .bullet{background:var(--mint-dark);}
+  .step:nth-child(4) .bullet{background:var(--red-dark);}
+  .step h4{font-size:16.5px; margin:0 0 8px;}
+  .step p{font-size:13.5px; color:var(--ink-soft); line-height:1.55; margin:0; max-width:210px;}
+  @media (max-width:900px){ .steps{flex-direction:column; gap:34px;} .step::after{display:none;} }
+
+  /* ---------- DEMO ---------- */
+  .demo{background:var(--slate-dark); padding:100px 0 110px; color:#fff;}
+  .demo .section-head .eyebrow{background:rgba(141,235,201,0.12); color:var(--mint);}
+  .demo-layout{display:grid; grid-template-columns:230px auto 1fr; gap:44px; align-items:start;}
+  .demo-tabs{display:flex; flex-direction:column; gap:8px; position:sticky; top:100px;}
+  .demo-tab{
+    display:flex; align-items:center; gap:12px; padding:13px 16px; border-radius:10px;
+    background:rgba(255,255,255,0.05); border:1px solid transparent; cursor:pointer; font-size:14px; font-weight:600;
+    color:rgba(255,255,255,0.65); transition:all .2s; text-align:left;
+  }
+  .demo-tab .n{
+    width:22px; height:22px; border-radius:50%; background:rgba(255,255,255,0.12); font-size:11px;
+    display:flex; align-items:center; justify-content:center; font-family:'Anton',sans-serif; flex-shrink:0;
+  }
+  .demo-tab.active{background:var(--mint); color:var(--slate-dark);}
+  .demo-tab.active .n{background:var(--slate-dark); color:var(--mint);}
+  .demo-phone-col{display:flex; justify-content:center;}
+  .demo-caption{align-self:center;}
+  .demo-caption .eyebrow{margin-bottom:16px;}
+  .demo-caption h3{font-size:26px; margin:0 0 14px;}
+  .demo-caption p{font-size:15px; color:rgba(255,255,255,0.65); line-height:1.65; max-width:360px;}
+  .demo-caption ul{padding-left:18px; margin:18px 0 0; color:rgba(255,255,255,0.6); font-size:13.5px; line-height:1.9;}
+  @media (max-width:980px){
+    .demo-layout{grid-template-columns:1fr;}
+    .demo-tabs{flex-direction:row; flex-wrap:wrap; position:static;}
+    .demo-tab{flex:1 1 auto;}
+  }
+
+  /* ---------- SCREEN CONTENT STYLES ---------- */
+  .field{
+    width:100%; border:1px solid var(--line); border-radius:8px; padding:12px 14px; font-size:13px;
+    font-family:inherit; color:var(--ink); background:#fbfbfb; margin-bottom:10px;
+  }
+  .field::placeholder{color:#a8adb5;}
+  .btn-slate{
+    width:100%; background:var(--slate); color:#fff; border:none; border-radius:8px; padding:13px; font-weight:700;
+    font-size:13.5px; cursor:pointer; font-family:inherit;
+  }
+  .btn-slate.outline{background:var(--slate-dark);}
+  .signup-screen{padding:22px 26px; display:flex; flex-direction:column; align-items:center; height:100%;}
+  .signup-screen .logo-block{margin:26px 0 30px; display:flex; flex-direction:column; align-items:center; gap:6px;}
+  .signup-screen .logo-block .flag{width:34px; height:42px; font-size:22px;}
+  .signup-screen .logo-block .wordmark{font-size:17px;}
+  .signup-screen h2{font-size:15px; font-weight:500; color:#8a8f98; margin:0 0 18px;}
+  .signup-screen .fields{width:100%;}
+  .fine{font-size:10.5px; color:#a8adb5; text-align:center; margin-top:14px; line-height:1.6;}
+  .fine a{color:var(--slate); font-weight:700; text-decoration:none;}
+
+  .profile-hero{background:var(--mint); padding:16px 18px 14px; text-align:center;}
+  .profile-hero .dogpic{width:88px; height:88px; background:#fff; border-radius:14px; margin:0 auto 10px; font-size:44px;}
+  .profile-hero h3{font-size:15px; margin:0; color:var(--slate-dark);}
+  .profile-info{padding:14px 18px; font-size:12px; line-height:2; color:#3a3f47;}
+  .profile-info b{color:var(--ink);}
+  .profile-owner{padding:0 18px; font-size:11.5px; color:#6b7280; display:flex; align-items:center; justify-content:space-between;}
+  .profile-actions{display:flex; border-top:1px solid var(--line); margin-top:10px;}
+  .profile-actions button{
+    flex:1; background:#fdf6e3; border:none; border-right:1px solid var(--line); padding:12px 0; font-size:12px; font-weight:700;
+    color:#3a3f47; cursor:pointer; font-family:inherit;
+  }
+  .profile-actions button:last-child{border-right:none;}
+  .profile-edit-fields{padding:14px 18px;}
+
+  .discover-card{margin:14px 18px 6px; border-radius:18px; overflow:hidden; box-shadow:0 10px 24px -10px rgba(0,0,0,0.2); border:1px solid var(--line); background:#fff;}
+  .discover-card .dogpic{height:150px; font-size:64px;}
+  .discover-card .body{padding:14px 16px 16px;}
+  .discover-card h4{margin:0 0 4px; font-size:15px;}
+  .discover-card .meta{font-size:11.5px; color:#8a8f98; margin-bottom:8px;}
+  .discover-card p{font-size:12px; color:#565a63; line-height:1.55; margin:0;}
+  .discover-actions{display:flex; justify-content:center; gap:18px; padding:12px 0 8px;}
+  .round-btn{
+    width:52px; height:52px; border-radius:50%; border:none; display:flex; align-items:center; justify-content:center;
+    font-size:22px; cursor:pointer; box-shadow:0 6px 16px -6px rgba(0,0,0,0.3);
+  }
+  .round-btn.pass{background:#fff; border:1.5px solid var(--line); color:#c94b4b;}
+  .round-btn.like{background:var(--red); color:#fff;}
+
+  .match-toast{
+    position:absolute; inset:0; background:rgba(28,29,33,0.88); color:#fff; display:none;
+    flex-direction:column; align-items:center; justify-content:center; text-align:center; z-index:20; padding:0 30px;
+  }
+  .match-toast.show{display:flex;}
+  .match-toast .big{font-family:'Anton',sans-serif; font-size:30px; color:var(--mint); margin-bottom:8px;}
+  .match-toast p{font-size:12.5px; color:rgba(255,255,255,0.7); margin:0 0 18px;}
+
+  .matchrow{display:flex; align-items:center; gap:10px; padding:11px 16px; border-bottom:1px solid var(--line); cursor:pointer;}
+  .matchrow .dogpic{width:46px; height:46px; background:#f0f0ee; border-radius:10px; font-size:24px; flex-shrink:0;}
+  .matchrow .info{flex:1; min-width:0;}
+  .matchrow .info h5{margin:0; font-size:12.5px;}
+  .matchrow .info span{font-size:10.5px; color:#8a8f98;}
+  .matchrow .icons{display:flex; gap:8px; color:#9aa0a6; font-size:14px;}
+
+  .chat-header{display:flex; align-items:center; gap:10px; padding:10px 16px; border-bottom:1px solid var(--line);}
+  .chat-header .dogpic{width:38px; height:38px; background:#f0f0ee; border-radius:9px; font-size:20px;}
+  .chat-header h5{margin:0; font-size:13px;}
+  .chat-header span{font-size:10.5px; color:#8a8f98;}
+  .chat-body{padding:14px 14px 8px; display:flex; flex-direction:column; gap:8px;}
+  .bubble{max-width:75%; padding:9px 12px; border-radius:14px; font-size:11.5px; line-height:1.5;}
+  .bubble.me{align-self:flex-end; background:var(--slate); color:#fff; border-bottom-right-radius:4px;}
+  .bubble.them{align-self:flex-start; background:#f0f0ee; color:#2b2e33; border-bottom-left-radius:4px;}
+  .chat-input{display:flex; gap:8px; padding:10px 14px; border-top:1px solid var(--line); align-items:center;}
+  .chat-input input{flex:1; border:1px solid var(--line); border-radius:20px; padding:9px 14px; font-size:11.5px; font-family:inherit;}
+  .chat-input button{background:var(--slate); color:#fff; border:none; border-radius:50%; width:32px; height:32px; cursor:pointer; font-size:13px; flex-shrink:0;}
+
+  .settingsrow{
+    display:flex; align-items:center; justify-content:space-between; padding:15px 18px; border-bottom:1px solid var(--line);
+    font-size:12.5px; font-weight:600; cursor:pointer; color:#2b2e33;
+  }
+  .settingsrow .rowlabel{display:flex; align-items:center; gap:10px;}
+  .settingshead{padding:11px 18px; font-size:12px; font-weight:700; text-align:center;}
+  .verify-body{padding:18px; font-size:11.5px; line-height:1.65; color:#3a3f47;}
+  .verify-body b{display:block; margin-bottom:6px; color:var(--ink); font-size:12.5px;}
+  .verify-btn{background:var(--pink); border:none; padding:11px 22px; border-radius:8px; font-weight:700; font-size:12px; margin-top:10px; cursor:pointer; font-family:inherit;}
+  .verify-success{display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; text-align:center; padding:0 30px;}
+  .verify-success .check{
+    width:76px; height:76px; border-radius:50%; background:var(--mint-dark); display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:34px; margin-bottom:18px;
+  }
+  .verify-success p{font-weight:700; color:var(--slate-dark); font-size:14px; line-height:1.5;}
+
+  /* ---------- BUSINESS MODEL ---------- */
+  .bm{padding:96px 0; background:var(--cream);}
+  .bm-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:16px;}
+  .bm-card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px 16px;}
+  .bm-card .tag{font-size:10.5px; font-weight:800; letter-spacing:0.8px; text-transform:uppercase; color:var(--red-dark); margin-bottom:10px; display:block;}
+  .bm-card h5{font-size:14px; margin:0 0 8px; line-height:1.3;}
+  .bm-card p{font-size:12px; color:var(--ink-soft); line-height:1.5; margin:0;}
+  @media (max-width:980px){ .bm-grid{grid-template-columns:repeat(2,1fr);} .value-grid{grid-template-columns:repeat(2,1fr);} }
+
+  /* ---------- CTA / FOOTER ---------- */
+  .cta{background:var(--red); color:#fff; padding:80px 0; text-align:center;}
+  .cta h2{font-size:38px; margin:0 0 14px;}
+  .cta p{font-size:16px; color:rgba(255,255,255,0.85); margin:0 0 30px;}
+  .cta-form{display:flex; gap:10px; justify-content:center; max-width:420px; margin:0 auto;}
+  .cta-form input{flex:1; border:none; border-radius:9px; padding:15px 16px; font-size:14px; font-family:inherit;}
+  .cta-form button{background:var(--slate-dark); color:#fff; border:none; padding:15px 22px; border-radius:9px; font-weight:700; font-family:inherit; cursor:pointer;}
+  .cta-note{font-size:12px; color:rgba(255,255,255,0.7); margin-top:14px;}
+
+  footer{background:var(--slate-dark); color:rgba(255,255,255,0.55); padding:36px 0; font-size:12.5px;}
+  footer .wrap{display:flex; justify-content:space-between; align-items:center;}
+  @media (max-width:600px){ footer .wrap{flex-direction:column; gap:10px;} }
+
+  @media (max-width:980px){
+    .hero .wrap{grid-template-columns:1fr; text-align:left;}
+    .hero-visual{margin-top:20px;}
+    .hero h1{font-size:42px;}
+    .grid3{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <div class="brand">
+      <div class="flag">P</div>
+      <span class="display">Pet Dating</span>
+    </div>
+    <div class="navlinks">
+      <a href="#problema">Problema</a>
+      <a href="#solucion">Solución</a>
+      <a href="#demo">Demo</a>
+      <a href="#negocio">Modelo</a>
+    </div>
+    <button class="navcta" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">Explorar el app</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">🐾 Trabajo de emprendimiento · MBA</div>
+      <h1 class="display">El match<br>seguro para<br><span>tu mascota.</span></h1>
+      <p class="lede">Pet Dating conecta dueños de mascotas con compañeros compatibles y servicios pet verificados, en un entorno seguro pensado para Lima Metropolitana.</p>
+      <div class="hero-ctas">
+        <button class="btn-primary" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">Probar el demo interactivo</button>
+        <button class="btn-secondary" onclick="document.getElementById('problema').scrollIntoView({behavior:'smooth'})">Ver el problema</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><b>100%</b><span>Perfiles verificados</span></div>
+        <div class="stat"><b>1 app</b><span>Match + servicios pet</span></div>
+        <div class="stat"><b>Lima</b><span>Lanzamiento piloto</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="toast t1"><span class="dot" style="background:var(--mint-dark)"></span>Perfil verificado ✓</div>
+      <div class="toast t2"><span class="dot" style="background:var(--red)"></span>¡Es un match! 🐶</div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="status"><span>9:41</span><span>••• 📶 🔋</span></div>
+          <div class="screen-header">
+            <div class="flag">P</div>
+            <div class="wordmark">PET DATING</div>
+          </div>
+          <div class="screen-body">
+            <div class="discover-card" style="margin-top:8px;">
+              <div class="dogpic" style="background:var(--mint);">🐕</div>
+              <div class="body">
+                <h4>Richard Junior · 4 años</h4>
+                <div class="meta">Bull Dog Francés · Surco</div>
+                <p>Juguetón, dormilón y en busca de un compañero de ruta para pasear.</p>
+              </div>
+            </div>
+            <div class="discover-actions">
+              <button class="round-btn pass">✕</button>
+              <button class="round-btn like">♥</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="problem" id="problema">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">El problema</div>
+      <h2 class="display">No existe una plataforma segura para socializar mascotas</h2>
+      <p>Hoy la búsqueda de compañía y servicios para mascotas ocurre de forma dispersa, informal y sin verificación real.</p>
+    </div>
+    <div class="grid3">
+      <div class="pcard">
+        <span class="num">01</span>
+        <h3>Búsqueda manual y dispersa</h3>
+        <p>Grupos de Facebook y WhatsApp sin seguimiento, con publicaciones dispersas en distintas redes sociales.</p>
+      </div>
+      <div class="pcard">
+        <span class="num">02</span>
+        <h3>Incertidumbre y fraude</h3>
+        <p>Riesgo de perfiles falsos y falta de validación sobre el estado de salud real de la mascota.</p>
+      </div>
+      <div class="pcard">
+        <span class="num">03</span>
+        <h3>Encuentros inseguros</h3>
+        <p>Contactos informales, sin puntos de encuentro sugeridos ni forma de verificar identidad del dueño.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VALUE PROP -->
+<section class="value light" id="solucion">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Propuesta de valor</div>
+      <h2 class="display">Conectamos mascotas y dueños, de forma segura y verificada</h2>
+      <p>Una sola app que elimina la búsqueda manual y crea confianza real entre dueños de mascotas en Lima Metropolitana.</p>
+    </div>
+    <div class="value-grid">
+      <div class="vcard">
+        <div class="ico" style="background:rgba(228,56,74,0.1);">🔒</div>
+        <h4>Confianza verificada</h4>
+        <p>Perfiles con validación de identidad, historial veterinario y verificación fotográfica de la mascota.</p>
+      </div>
+      <div class="vcard">
+        <div class="ico" style="background:rgba(72,86,107,0.1);">🐾</div>
+        <h4>Match por compatibilidad</h4>
+        <p>Algoritmo que cruza raza, tamaño, personalidad, ubicación y objetivos (crianza o socialización).</p>
+      </div>
+      <div class="vcard">
+        <div class="ico" style="background:rgba(51,184,150,0.12);">💬</div>
+        <h4>Comunidad segura</h4>
+        <p>Chat interno, recomendaciones y un foro donde los dueños comparten experiencias y calificaciones.</p>
+      </div>
+      <div class="vcard">
+        <div class="ico" style="background:rgba(243,175,196,0.25);">📍</div>
+        <h4>Encuentros con propósito</h4>
+        <p>Agenda para programar citas en parques, cafeterías y eventos pet-friendly sugeridos por la app.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow" style="background:rgba(228,56,74,0.08); color:var(--red-dark);">Cómo funciona</div>
+      <h2 class="display" style="color:var(--ink);">De la creación del perfil a la primera cita de juego</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="bullet">1</div><h4>Crea el perfil</h4><p>Raza, edad, personalidad, distrito y fotos verificadas de tu mascota.</p></div>
+      <div class="step"><div class="bullet">2</div><h4>Desliza y haz match</h4><p>Descubre mascotas compatibles cerca de ti y conecta con sus dueños.</p></div>
+      <div class="step"><div class="bullet">3</div><h4>Chatea seguro</h4><p>Conversa dentro de la app y coordina sin exponer datos personales.</p></div>
+      <div class="step"><div class="bullet">4</div><h4>Agenda el encuentro</h4><p>Elige un punto pet-friendly sugerido y agenda la cita de juego o paseo.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- INTERACTIVE DEMO -->
+<section class="demo" id="demo">
+  <div class="wrap">
+    <div class="section-head" style="margin:0 auto 56px;">
+      <div class="eyebrow">Explora el app</div>
+      <h2 class="display">Este es Pet Dating, pantalla por pantalla</h2>
+      <p>Usa las pestañas para recorrer el flujo completo tal como está diseñado en el prototipo: registro, perfil, match, mensajes y configuración.</p>
+    </div>
+
+    <div class="demo-layout">
+      <div class="demo-tabs">
+        <button class="demo-tab active" data-screen="signup"><span class="n">1</span>Crear cuenta</button>
+        <button class="demo-tab" data-screen="profile"><span class="n">2</span>Perfil de mascota</button>
+        <button class="demo-tab" data-screen="discover"><span class="n">3</span>Descubrir / Match</button>
+        <button class="demo-tab" data-screen="matches"><span class="n">4</span>Mis matches</button>
+        <button class="demo-tab" data-screen="chat"><span class="n">5</span>Chat</button>
+        <button class="demo-tab" data-screen="settings"><span class="n">6</span>Configuración</button>
+      </div>
+
+      <div class="demo-phone-col">
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="screen" id="deviceScreen">
+            <!-- JS injects screen content here -->
+          </div>
+        </div>
+      </div>
+
+      <div class="demo-caption" id="demoCaption">
+        <!-- JS injects caption here -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BUSINESS MODEL -->
+<section class="bm" id="negocio">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow" style="background:rgba(228,56,74,0.08); color:var(--red-dark);">Modelo de negocio</div>
+      <h2 class="display" style="color:var(--ink);">Cinco fuentes de ingreso sobre una misma base de usuarios</h2>
+    </div>
+    <div class="bm-grid">
+      <div class="bm-card"><span class="tag">Recurrente</span><h5>Suscripciones premium</h5><p>Filtros avanzados, boosts de perfil y beneficios de comunidad.</p></div>
+      <div class="bm-card"><span class="tag">Transaccional</span><h5>Comisión por servicios</h5><p>% sobre reservas de paseadores, veterinarias y guarderías aliadas.</p></div>
+      <div class="bm-card"><span class="tag">Publicidad</span><h5>Marcas pet</h5><p>Publicidad segmentada de pet shops y marcas de alimento.</p></div>
+      <div class="bm-card"><span class="tag">Eventos</span><h5>Eventos patrocinados</h5><p>Activaciones pet-friendly con marcas y municipalidades aliadas.</p></div>
+      <div class="bm-card"><span class="tag">B2B</span><h5>Planes para negocios</h5><p>Leads y presencia destacada para negocios pet en la plataforma.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <div class="wrap">
+    <h2 class="display">Únete a la lista de espera</h2>
+    <p>Sé de los primeros en probar Pet Dating cuando lancemos en Lima.</p>
+    <form class="cta-form" onsubmit="return handleWaitlist(event)">
+      <input type="email" placeholder="tu@email.com" required>
+      <button type="submit">Quiero probarlo</button>
+    </form>
+    <div class="cta-note" id="waitlistNote">Este es un demo académico — no se envía ningún correo.</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Pet Dating — Proyecto de Emprendimiento, MBA</span>
+    <span>Hecho con 🐾 en Lima, Perú</span>
+  </div>
+</footer>
+
+<script>
+  const screens = {
+    signup: {
+      caption: {
+        tag: "Paso 1",
+        title: "Regístrate en segundos",
+        body: "El onboarding pide solo lo esencial: correo y contraseña. Menos fricción significa más dueños activando su perfil el primer día.",
+        bullets: ["Registro con email y contraseña", "Aceptación de términos integrada", "Acceso directo a iniciar sesión"]
+      },
+      render: () => `
+        <div class="status"><span>9:41</span><span>••• 📶 🔋</span></div>
+        <div class="signup-screen">
+          <div class="logo-block">
+            <div class="flag">P</div>
+            <div class="wordmark">PET DATING</div>
+          </div>
+          <h2>Sign up</h2>
+          <div class="fields">
+            <input class="field" placeholder="Email">
+            <input class="field" placeholder="Password" type="password">
+          </div>
+          <button class="btn-slate" style="margin-bottom:8px;" onclick="goToScreen('profile')">Crear cuenta</button>
+          <button class="btn-slate outline">Iniciar sesión</button>
+          <div class="fine">Al crear una cuenta aceptas nuestros <a href="#">Términos</a><br>¿Ya tienes cuenta? <a href="#">Inicia sesión</a></div>
+        </div>
+      `
+    },
+    profile: {
+      caption: {
+        tag: "Paso 2",
+        title: "El perfil de tu mascota",
+        body: "Cada mascota tiene su propia ficha: edad, distrito, comida favorita y redes sociales del dueño — la base para generar confianza antes del match.",
+        bullets: ["Datos verificables (edad, distrito, dueño)", "Redes sociales enlazadas", "Editar, eliminar o guardar el perfil"]
+      },
+      render: () => `
+        <div class="status"><span>9:41</span><span>••• 📶 🔋</span></div>
+        <div class="screen-header"><div class="flag">P</div><div class="wordmark">PET DATING</div></div>
+        <div class="screen-body">
+          <div class="profile-hero">
+            <div class="dogpic">🐶</div>
+            <h3>Richard Junior Chock Fin</h3>
+          </div>
+          <div class="profile-info">
+            <div><b>Edad:</b> 4 años</div>
+            <div><b>Nacimiento:</b> 28/02/2018</div>
+            <div><b>Género:</b> Macho</div>
+            <div><b>Distrito:</b> Surco</div>
+            <div><b>Comida favorita:</b> Paté de cordero</div>
+          </div>
+          <div class="profile-owner">Dueño/a: Valeri Gutiérrez <span>❤ 105 · 👥 56</span></div>
+          <div class="profile-actions">
+            <button onclick="toggleProfileEdit(true)">Editar</button>
+            <button>Eliminar</button>
+            <button onclick="toggleProfileEdit(false)">Guardar</button>
+          </div>
+          <div class="profile-edit-fields" id="editFields" style="display:none;">
+            <input class="field" value="Richard Junior Chock Fin">
+            <input class="field" value="Surco">
+            <input class="field" value="Paté de cordero">
+          </div>
+        </div>
+      `
+    },
+    discover: {
+      caption: {
+        tag: "Paso 3",
+        title: "Descubre mascotas compatibles",
+        body: "El corazón social del producto: desliza entre perfiles cercanos y compatibles. Un match habilita el chat entre ambos dueños.",
+        bullets: ["Pass o Like sobre cada perfil", "Match instantáneo entre dueños", "Compatibilidad por raza, tamaño y zona"]
+      },
+      render: () => `
+        <div class="status"><span>9:41</span><span>••• 📶 🔋</span></div>
+        <div class="screen-header"><div class="flag">P</div><div class="wordmark">PET DATING</div></div>
+        <div class="screen-body" style="position:relative;">
+          <div id="discoverCard"></div>
+          <div class="discover-actions">
+            <button class="round-btn pass" onclick="nextDog(false)">✕</button>
+            <button class="round-btn like" onclick="nextDog(true)">♥</button>
+          </div>
+        </div>
+        <div class="match-toast" id="matchToast">
+          <div class="big">¡ES UN MATCH!</div>
+          <p>Tú y ${'{name}'} ahora pueden chatear.</p>
+          <button class="btn-slate" style="width:auto; padding:10px 20px;" onclick="closeMatch()">Seguir explorando</button>
+        </div>
+      `,
+      after: () => { window.dogIndex = 0; renderDog(); }
+    },
+    matches: {
+      caption: {
+        tag: "Paso 4",
+        title: "Tus matches, en un solo lugar",
+        body: "Cada match queda guardado con acceso directo al chat. Los dueños deciden con quién seguir la conversación.",
+        bullets: ["Lista ordenada de matches recientes", "Acceso directo a mensajes", "Opción de eliminar el match"]
+      },
+      render: () => `
+        <div class="status"><span>9:41</span><span>••• 📶 🔋</span></div>
+        <div class="screen-header"><div class="flag">P</div><div class="wordmark">PET DATING</div></div>
+        <div class="screen-body">
+          ${[
+            {n:"Scrappy Doo", o:"Andrés Iniesta", e:"🐶"},
+            {n:"Erick Elera", o:"Nicolás de las Casas", e:"🦔"},
+            {n:"Nemo el Pez", o:"Peter Castle", e:"🐠"},
+            {n:"Benito el Gato", o:"Rodrigo Cuba", e:"🐱"},
+            {n:"Bunny el Malo", o:"Benito Martínez", e:"🐰"},
+          ].map(m => `
+            <div class="matchrow" onclick="goToScreen('chat')">
+              <div class="dogpic">${m.e}</div>
+              <div class="info"><h5>${m.n}</h5><span>${m.o}</span></div>
+              <div class="icons">✉️ 🗑️</div>
+            </div>
+          `).join('')}
+        </div>
+      `
+    },
+    chat: {
+      caption: {
+        tag: "Paso 5",
+        title: "Chatea sin salir de la app",
+        body: "La conversación queda dentro de Pet Dating: ni el dueño ni la mascota exponen datos de contacto personales hasta que ambos lo decidan.",
+        bullets: ["Historial de conversación por match", "Envío de mensajes en tiempo real (demo)", "Contexto del match siempre visible"]
+      },
+      render: () => `
+        <div class="status"><span>9:41</span><span>••• 📶 🔋</span></div>
+        <div class="chat-header">
+          <div class="dogpic">🐶</div>
+          <div><h5>Scrappy Doo</h5><span>Andrés Iniesta</span></div>
+        </div>
+        <div class="screen-body">
+          <div class="chat-body" id="chatBody">
+            <div class="bubble me">Hola Andrés, ¿cómo vas?</div>
+            <div class="bubble them">Hola Valeri, todo bien. Veo que tienes un Bull Dog francés, mi pug se siente solo...</div>
+            <div class="bubble me">¿Y Scrappy qué come?</div>
+            <div class="bubble them">A veces Cambo y cuando es necesario Proplan, para mejorar su dieta.</div>
+          </div>
+        </div>
+        <div class="chat-input">
+          <input id="chatInput" placeholder="Escribe un mensaje...">
+          <button onclick="sendChat()">➤</button>
+        </div>
+      `
+    },
+    settings: {
+      caption: {
+        tag: "Paso 6",
+        title: "Configuración y verificación",
+        body: "Aquí vive la confianza del producto: verificación de identidad por foto, seguridad de la cuenta y control sobre notificaciones y pagos.",
+        bullets: ["Verificación fotográfica de la mascota", "Seguridad de cuenta y privacidad", "Gestión de pagos y publicidad"]
+      },
+      render: () => `
+        <div class="status"><span>9:41</span><span>••• 📶 🔋</span></div>
+        <div class="screen-header"><div class="flag">P</div><div class="wordmark">PET DATING</div></div>
+        <div class="settingshead" style="background:var(--mint); color:var(--slate-dark);">Configuración</div>
+        <div class="screen-body">
+          <div class="settingsrow"><span class="rowlabel">👤 Información personal</span>›</div>
+          <div class="settingsrow"><span class="rowlabel">🔓 Contraseña y seguridad</span>›</div>
+          <div class="settingsrow"><span class="rowlabel">💳 Publicidad y pagos</span>›</div>
+          <div class="settingsrow"><span class="rowlabel">📄 Términos y condiciones</span>›</div>
+          <div class="settingsrow" onclick="goToVerify()"><span class="rowlabel">📷 Verificaciones</span>›</div>
+          <div class="settingsrow"><span class="rowlabel">🔔 Notificaciones</span>›</div>
+        </div>
+      `
+    },
+    verify: {
+      caption: {
+        tag: "Confianza",
+        title: "Verificar la mascota, paso clave",
+        body: "Pet Dating valida con una foto que el dueño realmente tiene la mascota que publica — la base de una comunidad segura.",
+        bullets: ["Explicación clara del porqué se verifica", "Captura fotográfica guiada", "Confirmación visible del estado verificado"]
+      },
+      render: () => `
+        <div class="status"><span>9:41</span><span>••• 📶 🔋</span></div>
+        <div class="screen-header"><div class="flag">P</div><div class="wordmark">PET DATING</div></div>
+        <div class="settingshead" style="background:var(--lavender); color:var(--slate-dark);">Verificaciones</div>
+        <div class="verify-body">
+          <b>¿Por qué solicitamos verificar la cuenta?</b>
+          Pet Dating vela por crear una comunidad segura, donde los dueños puedan interactuar tranquilos y confiar en que quien dicen tener realmente lo tiene.
+          <b style="margin-top:12px;">¿Cómo lo verificaremos?</b>
+          Con la cámara, analizamos la foto de tu mascota para comprobar que corresponde a tu publicación.
+          <button class="verify-btn" onclick="goToVerifySuccess()">Verificar</button>
+        </div>
+      `
+    },
+    verifySuccess: {
+      caption: {
+        tag: "Confianza",
+        title: "Perfil verificado",
+        body: "Un badge de verificación visible aumenta la tasa de match y la confianza entre dueños desconocidos.",
+        bullets: ["Confirmación inmediata al usuario", "Badge visible en el perfil público"]
+      },
+      render: () => `
+        <div class="status"><span>9:41</span><span>••• 📶 🔋</span></div>
+        <div class="screen-header"><div class="flag">P</div><div class="wordmark">PET DATING</div></div>
+        <div class="settingshead" style="background:var(--lavender); color:var(--slate-dark);">Verificaciones</div>
+        <div class="verify-success">
+          <div class="check">✓</div>
+          <p>Felicidades, tu perfil ya se encuentra verificado.</p>
+        </div>
+      `
+    }
+  };
+
+  const dogs = [
+    {name:"Richard Junior", breed:"Bull Dog Francés", place:"Surco", bio:"Juguetón y dormilón, en busca de un compañero de ruta.", emoji:"🐕"},
+    {name:"Sr. Duck", breed:"Pekín americano", place:"Lince", bio:"Le encanta nadar y socializar en el parque los fines de semana.", emoji:"🦆"},
+    {name:"Scrappy Doo", breed:"Pug carolino", place:"Miraflores", bio:"Curioso y energético, busca amigos para correr en el parque.", emoji:"🐶"},
+  ];
+
+  function renderDog(){
+    const d = dogs[window.dogIndex % dogs.length];
+    document.getElementById('discoverCard').innerHTML = `
+      <div class="discover-card">
+        <div class="dogpic" style="background:var(--mint);">${d.emoji}</div>
+        <div class="body">
+          <h4>${d.name}</h4>
+          <div class="meta">${d.breed} · ${d.place}</div>
+          <p>${d.bio}</p>
+        </div>
+      </div>
+    `;
+  }
+
+  function nextDog(liked){
+    const d = dogs[window.dogIndex % dogs.length];
+    if(liked){
+      const toast = document.getElementById('matchToast');
+      toast.querySelector('p').textContent = `Tú y ${d.name} ahora pueden chatear.`;
+      toast.classList.add('show');
+    } else {
+      window.dogIndex++;
+      renderDog();
+    }
+  }
+  function closeMatch(){
+    document.getElementById('matchToast').classList.remove('show');
+    window.dogIndex++;
+    renderDog();
+  }
+
+  function toggleProfileEdit(editing){
+    document.getElementById('editFields').style.display = editing ? 'block' : 'none';
+  }
+
+  function sendChat(){
+    const input = document.getElementById('chatInput');
+    if(!input.value.trim()) return;
+    const body = document.getElementById('chatBody');
+    const b = document.createElement('div');
+    b.className = 'bubble me';
+    b.textContent = input.value;
+    body.appendChild(b);
+    input.value='';
+    body.scrollTop = body.scrollHeight;
+  }
+
+  function goToVerify(){ setActiveTab(null); loadScreen('verify'); }
+  function goToVerifySuccess(){ loadScreen('verifySuccess'); }
+
+  function goToScreen(key){
+    const tab = document.querySelector(`.demo-tab[data-screen="${key}"]`);
+    if(tab){ setActiveTab(tab); }
+    loadScreen(key);
+  }
+
+  function setActiveTab(tab){
+    document.querySelectorAll('.demo-tab').forEach(t => t.classList.remove('active'));
+    if(tab) tab.classList.add('active');
+  }
+
+  function loadScreen(key){
+    const s = screens[key];
+    const device = document.getElementById('deviceScreen');
+    device.innerHTML = s.render();
+    if(s.after) s.after();
+
+    const cap = screens[key].caption;
+    document.getElementById('demoCaption').innerHTML = `
+      <div class="eyebrow">${cap.tag}</div>
+      <h3>${cap.title}</h3>
+      <p>${cap.body}</p>
+      <ul>${cap.bullets.map(b=>`<li>${b}</li>`).join('')}</ul>
+    `;
+  }
+
+  document.querySelectorAll('.demo-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      setActiveTab(tab);
+      loadScreen(tab.dataset.screen);
+    });
+  });
+
+  loadScreen('signup');
+
+  function handleWaitlist(e){
+    e.preventDefault();
+    document.getElementById('waitlistNote').textContent = '¡Gracias! (demo académico — no se envía ningún correo real)';
+    e.target.reset();
+    return false;
+  }
+</script>
+
+</body>
+</html>
